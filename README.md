@@ -55,15 +55,21 @@ npm test
 
 Optional retraining: install numpy and scikit-learn, then run `python tools/export.py path/to/Crop_recommendation.csv` using the dataset from the original repository. The script uses a fixed 80/20 split and 100 trees and regenerates the model and parity fixtures.
 
-## Code0 development notes
+## CodeZero development experience
 
-CropWise started as an AI-assisted MERN adaptation. The log below records the CodeZero work completed after the initial build. It distinguishes CodeZero's output from checks of the source code.
+CropWise began as an AI-assisted MERN adaptation of my earlier crop recommendation project. I then used CodeZero in VS Code to understand the backend, diagnose a Windows setup issue, and add a regression check. I used the graph for exploration and Chat for specific tasks, then checked the results rather than assuming the suggestions were correct.
 
-| Activity | How CodeZero helped | Verification and outcome |
-|---|---|---|
-| Trace backend dependencies | In CodeZero's Files graph, selecting `server/app.js` showed `server/start.js` as a caller and `server/model.js` as a dependency. | The imports in [start.js](server/start.js) and [app.js](server/app.js) match the graph: startup loads the Express app, which imports validation and prediction. No code changed in this activity. |
-| Diagnose Windows startup | CodeZero Chat checked the laptop's Node version and the npm scripts, and traced the startup failure to the optional `.env` flag. | I ran `node -v` in PowerShell and confirmed `v20.18.0`. CodeZero recommended running the existing scripts with Node 22.9 or newer. No code changed in this activity. |
-| Add a malformed-JSON regression check | CodeZero edited [project.test.js](test/project.test.js) to send invalid JSON, require HTTP 400, and check that the recommendation list remains empty. | I ran `npm ci` and then `npm test` on Windows: 4 passed, 0 failed, and the optional real-MongoDB test was skipped on that machine. The new assertions run in the HTTP validation test. |
+### 1. Understand the backend with the Files graph
+
+I added the CropWise Git clone to CodeZero and opened **Graph → Files**. Selecting `server/app.js` showed that `server/start.js` depends on it and that it depends on `server/model.js`. The imports in [start.js](server/start.js) and [app.js](server/app.js) match the graph: startup creates the Express app, and the app calls the model module for validation and prediction. This was an exploration task; it did not change the code.
+
+### 2. Diagnose the Windows startup error
+
+The frontend built successfully, but `npm start` failed with `node: bad option: --env-file-if-exists=.env`. I asked CodeZero Chat to inspect the Node version and the npm scripts without editing files. It identified that the startup scripts use an option missing from Node 20.18.0 and recommended Node 22.9 or newer. I ran `node -v` separately to confirm the old version. After upgrading to Node 26.15.0, I rebuilt and started the updated app on Windows, then confirmed that a sample recommendation was still in history after refreshing the page.
+
+### 3. Add a regression check for malformed JSON
+
+I asked CodeZero to change only [test/project.test.js](test/project.test.js) and check that badly formed JSON is rejected before a recommendation is saved. It added a POST with an invalid JSON body, asserted **HTTP 400**, then checked that a GET still returned an empty history. I reviewed the diff and ran `npm ci` and `npm test` in my Windows clone: **4 passed, 0 failed**, with the optional real-MongoDB test skipped in that run.
 
 ## Dependency security
 
