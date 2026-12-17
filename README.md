@@ -57,10 +57,13 @@ Optional retraining: install numpy and scikit-learn, then run `python tools/expo
 
 ## Code0 development notes
 
-The starter was AI-assisted. No use of Code0 is claimed here. Before submitting, use the [Frigga Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) for 3–5 actual development activities and record below what you asked, what you personally checked, and the result. Possible activities: add a boundary-value test; improve an error message and test it; improve keyboard focus after selecting a history item; add an integration test for refresh and deletion.
+CropWise started as an AI-assisted MERN adaptation. The log below records the CodeZero work completed after the initial build. It distinguishes CodeZero's output from checks of the source code.
 
-| Task actually completed | How Code0 helped | What I verified and the outcome |
+| Activity | How CodeZero helped | Verification and outcome |
 |---|---|---|
+| Trace backend dependencies | In CodeZero's Files graph, selecting `server/app.js` showed `server/start.js` as a caller and `server/model.js` as a dependency. | The imports in [start.js](server/start.js) and [app.js](server/app.js) match the graph: startup loads the Express app, which imports validation and prediction. No code changed in this activity. |
+
+The remaining activities and their verification are not yet recorded.
 
 ## Limitations
 
