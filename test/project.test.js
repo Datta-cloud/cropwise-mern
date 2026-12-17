@@ -33,6 +33,9 @@ async function exercise(t,collection){
  const path='http://127.0.0.1:'+server.address().port+'/api/recommendations';
  const post=(body)=>fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  assert.equal((await post({})).status,400);
+ const malformed=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:'{'});
+ assert.equal(malformed.status,400);
+ assert.deepEqual(await (await fetch(path)).json(),[]);
  assert.equal((await fetch(path+'/not-an-id',{method:'DELETE'})).status,400);
  const saved=await post(sample);
  assert.equal(saved.status,201);

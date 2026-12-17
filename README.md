@@ -62,8 +62,8 @@ CropWise started as an AI-assisted MERN adaptation. The log below records the Co
 | Activity | How CodeZero helped | Verification and outcome |
 |---|---|---|
 | Trace backend dependencies | In CodeZero's Files graph, selecting `server/app.js` showed `server/start.js` as a caller and `server/model.js` as a dependency. | The imports in [start.js](server/start.js) and [app.js](server/app.js) match the graph: startup loads the Express app, which imports validation and prediction. No code changed in this activity. |
-
-The remaining activities and their verification are not yet recorded.
+| Diagnose Windows startup | CodeZero Chat checked the laptop's Node version and the npm scripts, and traced the startup failure to the optional `.env` flag. | I ran `node -v` in PowerShell and confirmed `v20.18.0`. CodeZero recommended running the existing scripts with Node 22.9 or newer. No code changed in this activity. |
+| Add a malformed-JSON regression check | CodeZero edited [project.test.js](test/project.test.js) to send invalid JSON, require HTTP 400, and check that the recommendation list remains empty. | I ran `npm ci` and then `npm test` on Windows: 4 passed, 0 failed, and the optional real-MongoDB test was skipped on that machine. The new assertions run in the HTTP validation test. |
 
 ## Limitations
 
