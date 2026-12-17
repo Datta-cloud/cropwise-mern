@@ -13,6 +13,16 @@ A web app for shortlisting crops from seven soil and climate readings, and revie
 
 ![CropWise showing a sample shortlist and the saved history entry](docs/demo.png)
 
+### Saved history after refreshing
+The sample recommendation stays in MongoDB when the page reloads. **View** restores the original inputs and crop shortlist.
+
+![Saved crop recommendation after reloading the app](docs/saved-history.png)
+
+### Mobile layout
+The input form, crop shortlist and saved history stack on a narrow screen.
+
+<img src="docs/mobile-demo.png" alt="CropWise recommendation and saved history on a mobile viewport" width="390">
+
 ## Architecture
 
 React (Vite) → Express API on Node.js → crop model inference in Node + MongoDB history.
