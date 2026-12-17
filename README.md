@@ -1,3 +1,57 @@
-# CropWise MERN
+# CropWise: Crop Recommendation (MERN)
 
-Crop recommendation app with MongoDB history.
+A web app for shortlisting crops from seven soil and climate readings, and reviewing past recommendations. This is a separate MERN adaptation of [the original Python/FastAPI project](https://github.com/Datta-cloud/crop-recommendation-system).
+
+## What it does
+
+- Enter nitrogen, phosphorus, potassium, temperature, humidity, pH and rainfall. Use the sample button for a quick demo.
+- Get three crop suggestions ranked by model score. The rice sample gives rice as the top result.
+- Open or delete saved recommendations. Values are validated server-side, and history shows the latest 50 entries.
+- Shows loading states and errors on mobile and desktop.
+
+## Demo
+
+![CropWise showing a sample shortlist and the saved history entry](docs/demo.png)
+
+## Architecture
+
+React (Vite) → Express API on Node.js → crop model inference in Node + MongoDB history.
+Python is only needed to retrain and export the Random Forest, not to start the app. The exported tree snapshot is bundled. The model was retrained from the original dataset with the same split and settings. The JavaScript predictor matched the Python rankings and scores on all 440 held-out rows. See the [scikit-learn Random Forest reference](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html) for how the model averages the trees’ class probabilities.
+
+| Route | Purpose |
+|---|---|
+| POST /api/recommendations | Validate the seven numeric inputs, predict, then save |
+| GET /api/recommendations | List the most recent 50 recommendations |
+| DELETE /api/recommendations/:id | Delete a saved recommendation |
+
+## Quick start
+
+1. Install Node.js 22 or later and have a running MongoDB database. A local server on port 27017 works. If you already have Docker, run `docker compose up -d mongo` from the project folder. For Atlas, put the connection string in your local .env.
+2. Copy .env.example to .env and adjust the database settings if needed. Never commit .env or connection credentials.
+3. Run `npm ci`.
+4. Run `npm run build` and then `npm start`. Open http://localhost:3000.
+5. Click **Use sample**, then **Recommend crops**. Reload to check that the history persists. Use **View** and **Delete** to test the other flows.
+
+For development, run `npm run server` in one terminal and `npm run dev` in another. Open the URL printed by Vite. Its proxy forwards /api to port 3000.
+
+## Tests
+
+Run `npm test` to check sample inference, input validation, parity with scikit-learn, and the HTTP contract. For a real MongoDB integration test, set **TEST_MONGODB_URI** first; it creates and removes a uniquely named test database. On PowerShell with local MongoDB:
+
+```powershell
+$env:TEST_MONGODB_URI = "mongodb://127.0.0.1:27017"
+npm test
+```
+
+Optional retraining: install numpy and scikit-learn, then run `python tools/export.py path/to/Crop_recommendation.csv` using the dataset from the original repository. The script uses a fixed 80/20 split and 100 trees and regenerates the model and parity fixtures.
+
+## Code0 development notes
+
+The starter was AI-assisted. No use of Code0 is claimed here. Before submitting, use the [Frigga Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) for 3–5 actual development activities and record below what you asked, what you personally checked, and the result. Possible activities: add a boundary-value test; improve an error message and test it; improve keyboard focus after selecting a history item; add an integration test for refresh and deletion.
+
+| Task actually completed | How Code0 helped | What I verified and the outcome |
+|---|---|---|
+
+## Limitations
+
+Model scores are not field accuracy, yield estimates, or professional planting advice. The demo uses manually entered readings and no live forecast or chatbot. History is shared across users of one instance; this local demo has no login. Do not expose it publicly with real user data without adding authentication and isolating each user's records. Use dummy data in screenshots.
