@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.9.0"
   },
   "scripts": {
     "dev": "vite",
@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "express": "^5.1.0",
-    "mongodb": "^6.17.0",
+    "mongodb": "7.9.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },

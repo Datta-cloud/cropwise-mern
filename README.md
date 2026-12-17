@@ -36,7 +36,7 @@ Python is only needed to retrain and export the Random Forest, not to start the 
 
 ## Quick start
 
-1. Install Node.js 22 or later and have a running MongoDB database. A local server on port 27017 works. If you already have Docker, run `docker compose up -d mongo` from the project folder. For Atlas, put the connection string in your local .env.
+1. Install Node.js 22.9 or later (Node.js 24 LTS recommended) and have a running MongoDB database. A local server on port 27017 works. If you already have Docker, run `docker compose up -d mongo` from the project folder. For Atlas, put the connection string in your local .env.
 2. Copy .env.example to .env and adjust the database settings if needed. Never commit .env or connection credentials.
 3. Run `npm ci`.
 4. Run `npm run build` and then `npm start`. Open http://localhost:3000.
@@ -64,6 +64,10 @@ CropWise started as an AI-assisted MERN adaptation. The log below records the Co
 | Trace backend dependencies | In CodeZero's Files graph, selecting `server/app.js` showed `server/start.js` as a caller and `server/model.js` as a dependency. | The imports in [start.js](server/start.js) and [app.js](server/app.js) match the graph: startup loads the Express app, which imports validation and prediction. No code changed in this activity. |
 | Diagnose Windows startup | CodeZero Chat checked the laptop's Node version and the npm scripts, and traced the startup failure to the optional `.env` flag. | I ran `node -v` in PowerShell and confirmed `v20.18.0`. CodeZero recommended running the existing scripts with Node 22.9 or newer. No code changed in this activity. |
 | Add a malformed-JSON regression check | CodeZero edited [project.test.js](test/project.test.js) to send invalid JSON, require HTTP 400, and check that the recommendation list remains empty. | I ran `npm ci` and then `npm test` on Windows: 4 passed, 0 failed, and the optional real-MongoDB test was skipped on that machine. The new assertions run in the HTTP validation test. |
+
+## Dependency security
+
+The MongoDB Node.js driver is pinned to 7.9.1, which includes the fixes for [CVE-2026-126837](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c) and [CVE-2026-126835](https://github.com/advisories/GHSA-c5cf-gf4q-92vj). After the upgrade, a separate check on Node.js 24 passed the production build, all five tests including MongoDB integration, and startup. The npm audit reported zero known vulnerabilities at the time of this check.
 
 ## Limitations
 
